@@ -70,6 +70,8 @@
     .calendar-overview { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px 20px; margin: 23px 2px 15px; }
     .count { margin: 0; color: var(--ink); font-size: 14px; font-weight: 700; }
     .count span { color: var(--muted); font-size: 13px; font-weight: 450; }
+    .calendar-feedback { flex-basis: 100%; margin: -5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .calendar-feedback:empty { display: none; }
     .legend { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; color: #53637a; font-size: 12px; }
     .legend-item { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
     .swatch { width: 10px; height: 10px; border: 1px solid transparent; border-radius: 3px; }
@@ -199,6 +201,7 @@
 
     <section class="calendar-overview" aria-label="Calendar summary and legend">
       <p class="count" id="count" aria-live="polite"></p>
+      <p class="calendar-feedback" id="calendar-feedback" role="status" aria-live="polite"></p>
       <div class="legend" aria-label="Calendar color key">
         <span class="legend-item"><i class="swatch vacation" aria-hidden="true"></i>Vacation</span>
         <span class="legend-item"><i class="swatch work" aria-hidden="true"></i>Work</span>
@@ -217,6 +220,7 @@
     const modeSelect = document.getElementById('mode');
     const typeSelect = document.getElementById('type');
     const countEl = document.getElementById('count');
+    const feedbackEl = document.getElementById('calendar-feedback');
     const resetButton = document.getElementById('reset');
     const patternRadios = [...document.querySelectorAll('input[name="start-pattern"]')];
     let edits = {};
@@ -243,7 +247,9 @@
 
     function baseType(date) {
       const weekday = date.getDay();
-      const weekIndex = Math.floor((date - new Date(2027, 0, 18)) / 604800000);
+      const dayStamp = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+      const cycleStart = Date.UTC(2027, 0, 18);
+      const weekIndex = Math.floor((dayStamp - cycleStart) / (7 * 86400000));
       const saturdayWorksThisWeek = (((weekIndex % 2 + 2) % 2 === 0) === (patternStart === 'sat'));
       if (weekday === 0) return 'off';
       if (weekday === 3) return saturdayWorksThisWeek ? 'off' : 'work';
@@ -256,6 +262,10 @@
       if (vacationDays.has(key)) return 'vacation';
       if (holidays.has(key)) return 'holiday';
       return baseType(date);
+    }
+
+    function isEligibleVacationDate(date) {
+      return baseType(date) === 'work' && !holidays.has(dateKey(date));
     }
 
     function save() {
@@ -276,6 +286,7 @@
     function render() {
       calendarEl.replaceChildren();
       let totalVacationDays = 0;
+      let totalMarkedVacationDays = 0;
 
       for (let month = 0; month < 12; month++) {
         let monthVacationDays = 0;
@@ -336,16 +347,29 @@
             if (modeSelect.value === 'view') return;
             if (modeSelect.value === 'lock') {
               locks[key] = !locks[key];
+              feedbackEl.textContent = '';
             } else if (!locks[key]) {
               const chosenType = typeSelect.value;
+              const cycle = ['vacation', 'work', 'off'];
+              const nextType = chosenType === 'original'
+                ? originalType(date)
+                : chosenType === 'cycle'
+                  ? cycle[(cycle.indexOf(dayType) + 1) % cycle.length]
+                  : chosenType;
+
+              if (nextType === 'vacation' && !isEligibleVacationDate(date)) {
+                feedbackEl.textContent = holidays.has(key)
+                  ? 'This date is a holiday, so it cannot be set as a vacation day.'
+                  : 'This is a scheduled day off, so it cannot be set as a vacation day.';
+                return;
+              }
+
               if (chosenType === 'original') {
                 delete edits[key];
-              } else if (chosenType === 'cycle') {
-                const cycle = ['vacation', 'work', 'off'];
-                edits[key] = cycle[(cycle.indexOf(dayType) + 1) % cycle.length];
               } else {
-                edits[key] = chosenType;
+                edits[key] = nextType;
               }
+              feedbackEl.textContent = '';
             }
             save();
             render();
@@ -353,8 +377,11 @@
 
           days.append(button);
           if (dayType === 'vacation') {
-            totalVacationDays++;
-            monthVacationDays++;
+            totalMarkedVacationDays++;
+            if (isEligibleVacationDate(date)) {
+              totalVacationDays++;
+              monthVacationDays++;
+            }
           }
         }
 
@@ -363,13 +390,18 @@
         calendarEl.append(card);
       }
 
-      countEl.innerHTML = totalVacationDays + ' vacation days marked <span>· edits are saved in this browser</span>';
+      const excludedVacationDays = totalMarkedVacationDays - totalVacationDays;
+      const countLabel = totalVacationDays + (totalVacationDays === 1 ? ' vacation day counted' : ' vacation days counted');
+      const countDetail = document.createElement('span');
+      countDetail.textContent = ' · ' + totalMarkedVacationDays + ' marked; ' + excludedVacationDays + ' on holidays or days off excluded · updates automatically';
+      countEl.replaceChildren(document.createTextNode(countLabel), countDetail);
     }
 
     patternRadios.forEach(radio => {
       radio.addEventListener('change', () => {
         if (!radio.checked) return;
         patternStart = radio.value;
+        feedbackEl.textContent = '';
         syncPatternSwitch();
         save();
         render();
@@ -380,6 +412,7 @@
       if (!window.confirm('Reset custom edits and date locks? Your starting pattern will stay selected.')) return;
       edits = {};
       locks = {};
+      feedbackEl.textContent = '';
       save();
       render();
     });

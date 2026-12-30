@@ -8,9 +8,10 @@ Updated: 2026-12-30
 - The redesigned top control panel and two-choice Wednesday/Saturday rota switch are on `main` at commit `cc233068af7bb5ff0af01bc70f7a53f3f9e20e1b`.
 - The local preview is separate from the published site.
 - Rota choice currently used for calculations: **Wednesday works, Saturday off**.
-- Vacation counting in the local preview: count planned vacation only on scheduled workdays; exclude holidays and rota days off.
-- Current local vacation total: **25 days**.
+- Local vacation-count rule: count a date only when it is marked Vacation, its rota baseline is Work, and it is not a holiday. Sundays and all rota-off days are excluded, even if a date is manually colored Vacation.
+- Current local total: **25 vacation days**. Verified against the dates shown in the calendar.
 - No dates are locked.
+- A total of 26 requires one more eligible scheduled workday to be marked Vacation; current visible entries produce 25.
 
 ## Local date changes captured
 
@@ -32,4 +33,4 @@ These edits are stored in the local preview browser state and in the setup backu
 
 ## Notes for a future Git update
 
-When asked to save these calendar edits to the app, apply the nine date changes above to the schedule data/overrides and retain the rota-aware vacation counting rule. Keep the Wednesday/Saturday starting choice user-switchable and saved per browser. Then verify the generated count and publish only when requested.
+When asked to save these calendar edits to the app, apply the nine date changes above to the schedule data/overrides and retain the rota-aware vacation-counting rule. Keep the Wednesday/Saturday starting choice user-switchable and saved per browser. Then verify the generated count and publish only when requested.

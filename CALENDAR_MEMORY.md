@@ -1,21 +1,20 @@
 # Calendar memory
 
-Updated: 2026-12-30
+Updated: 2026-12-31
 
 ## Current project state
 
 - Repository: https://github.com/EnterYourNname/Calendar-
-- The redesigned top control panel and two-choice Wednesday/Saturday rota switch are on `main` at commit `cc233068af7bb5ff0af01bc70f7a53f3f9e20e1b`.
-- The local preview is separate from the published site.
-- Rota choice currently used for calculations: **Wednesday works, Saturday off**.
-- Local vacation-count rule: count a date only when it is marked Vacation, its rota baseline is Work, and it is not a holiday. Sundays and all rota-off days are excluded, even if a date is manually colored Vacation.
-- Current local total: **25 vacation days**. Verified against the dates shown in the calendar.
+- The redesigned top control panel and Wednesday/Saturday rota switch are on `main`.
+- Current rota choice: **Wednesday works, Saturday off**.
+- Vacation count rule: count only dates marked Vacation that are scheduled workdays and not holidays. Sundays and rota-off days do not count.
+- Current saved local total: **25 eligible vacation days**.
 - No dates are locked.
-- A total of 26 requires one more eligible scheduled workday to be marked Vacation; current visible entries produce 25.
+- The latest schedule changes include **April 23, 2027 → Vacation** and **September 17, 2027 → Work**.
 
-## Local date changes captured
+## Current local date changes
 
-These are the current browser edits compared with the rota-aware baseline:
+These are the browser edits compared with the rota-aware baseline:
 
 | Date (2027) | Baseline | Current |
 | --- | --- | --- |
@@ -29,8 +28,10 @@ These are the current browser edits compared with the rota-aware baseline:
 | Sep 15 | Work | Vacation |
 | Sep 17 | Vacation | Work |
 
-These edits are stored in the local preview browser state and in the setup backup JSON. They have not been applied to the deployed `index.html`.
+The calendar currently stores these edits in browser `localStorage`. They are recorded here as a recovery snapshot, but are not yet part of the deployed `index.html` schedule.
 
-## Notes for a future Git update
+## Save-to-Git requirement
 
-When asked to save these calendar edits to the app, apply the nine date changes above to the schedule data/overrides and retain the rota-aware vacation-counting rule. Keep the Wednesday/Saturday starting choice user-switchable and saved per browser. Then verify the generated count and publish only when requested.
+Requested: add a **Save changes** action so calendar edits can be committed to this repository's memory data.
+
+A GitHub Pages site is static and cannot safely push commits to GitHub on its own. Automatic Git sync needs an authenticated backend. Until that is configured, the site can save locally in the browser or provide a downloadable backup for a manual Git commit.

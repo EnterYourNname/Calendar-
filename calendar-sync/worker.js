@@ -204,7 +204,7 @@ async function createAppJwt(appId, pem) {
 }
 
 function pemToPkcs8(pem) {
-  const body = pem.replace(/-----BEGIN [^-]+-----|-----END [^-]+-----|\\s/g, "");
+  const body = pem.replace(/-----BEGIN [^-]+-----|-----END [^-]+-----|\s/g, "");
   const privateKey = base64Decode(body);
   if (pem.includes("BEGIN PRIVATE KEY")) return privateKey;
   if (!pem.includes("BEGIN RSA PRIVATE KEY")) throw new Error("Expected a GitHub App RSA private key.");

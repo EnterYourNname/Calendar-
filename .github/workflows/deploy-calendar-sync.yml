@@ -1,11 +1,6 @@
 name: Deploy calendar sync worker
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "calendar-sync/**"
-      - ".github/workflows/deploy-calendar-sync.yml"
   workflow_dispatch:
 
 permissions:

@@ -64,6 +64,8 @@
     .action-button:active { transform: translateY(1px); }
     .reset-button { color: #43536b; background: #fff; border: 1px solid #cbd5e1; }
     .reset-button:hover { background: #f7f9fc; border-color: #aab8ca; }
+    .save-button { color: #fff; background: var(--blue); border: 1px solid var(--blue); }
+    .save-button:hover { background: #275a9e; }
     .print-button { color: #fff; background: var(--ink); border: 1px solid var(--ink); }
     .print-button:hover { background: #2c4262; }
 
@@ -143,6 +145,7 @@
       .day-button, .day-spacer { min-height: 30px; }
     }
   </style>
+  <script src="sync-config.js"></script>
 </head>
 <body>
   <div class="page-shell">
@@ -155,7 +158,7 @@
     <section class="control-panel" aria-labelledby="controls-title">
       <div class="panel-heading">
         <h2 id="controls-title">Calendar controls</h2>
-        <span class="saved-state">Changes stay in this browser</span>
+        <span class="saved-state" id="saved-state">Saved in this browser</span>
       </div>
       <div class="controls-grid">
         <label class="control-field" for="mode">
@@ -195,6 +198,7 @@
       </div>
       <div class="control-actions">
         <button class="action-button reset-button" id="reset" type="button">Reset custom edits</button>
+        <button class="action-button save-button" id="save-git" type="button">Save to Git</button>
         <button class="action-button print-button" id="print" type="button">Print calendar</button>
       </div>
     </section>
@@ -214,7 +218,7 @@
   </div>
 
   <script>
-    const vacationDays = new Set(['01-21','01-22','01-23','01-25','01-26','02-22','02-23','02-24','02-25','03-24','03-25','04-29','04-30','05-03','05-04','05-05','09-06','09-07','09-08','09-09','09-10','09-13','09-14','09-16','09-17']);
+    const vacationDays = new Set(['01-21','01-22','01-25','01-26','02-22','02-23','02-25','02-26','02-27','04-23','04-24','04-28','04-29','04-30','05-03','05-04','09-06','09-07','09-09','09-10','09-11','09-13','09-14','09-15','09-16']);
     const holidays = new Set(['01-01','01-06','03-26','03-29','05-01','05-06','05-17','05-27','10-03','11-01','12-25','12-26']);
     const calendarEl = document.getElementById('calendar');
     const modeSelect = document.getElementById('mode');
@@ -222,10 +226,20 @@
     const countEl = document.getElementById('count');
     const feedbackEl = document.getElementById('calendar-feedback');
     const resetButton = document.getElementById('reset');
+    const saveGitButton = document.getElementById('save-git');
+    const savedStateEl = document.getElementById('saved-state');
+    const syncApiBase = String(window.CALENDAR_SYNC_API || '').replace(/\\/$/, '');
+    let syncSession = '';
+    const syncHash = new URLSearchParams(location.hash.slice(1));
+    const returnedSyncSession = syncHash.get('calendar-sync') || '';
+    if (returnedSyncSession) {
+      syncSession = returnedSyncSession;
+      history.replaceState(null, '', location.pathname + location.search);
+    }
     const patternRadios = [...document.querySelectorAll('input[name="start-pattern"]')];
     let edits = {};
     let locks = {};
-    let patternStart = 'sat';
+    let patternStart = 'wed';
 
     function readStoredObject(key) {
       try {
@@ -417,9 +431,71 @@
       render();
     });
 
+    function buildCalendarSnapshot() {
+      const schedule = {};
+      for (let month = 0; month < 12; month++) {
+        const daysInMonth = new Date(2027, month + 1, 0).getDate();
+        for (let day = 1; day <= daysInMonth; day++) {
+          const date = new Date(2027, month, day);
+          const key = dateKey(date);
+          schedule[key] = edits[key] || originalType(date);
+        }
+      }
+      return {
+        year: 2027,
+        patternStart,
+        schedule,
+        lockedDates: Object.keys(locks).filter(key => Boolean(locks[key]))
+      };
+    }
+
+    async function saveSnapshotToGit() {
+      if (!syncApiBase) {
+        feedbackEl.textContent = 'Git sync needs to be configured first. Your calendar is still saved in this browser.';
+        savedStateEl.textContent = 'Git sync setup needed';
+        return;
+      }
+      if (!syncSession) {
+        window.location.assign(syncApiBase + '/auth/start');
+        return;
+      }
+
+      saveGitButton.disabled = true;
+      saveGitButton.textContent = 'Saving…';
+      feedbackEl.textContent = '';
+      try {
+        const response = await fetch(syncApiBase + '/save', {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer ' + syncSession,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(buildCalendarSnapshot())
+        });
+        const result = await response.json().catch(() => ({}));
+        if (response.status === 401) {
+          syncSession = '';
+          savedStateEl.textContent = 'GitHub connection expired';
+          feedbackEl.textContent = 'Connect GitHub again, then save your calendar.';
+          return;
+        }
+        if (!response.ok) throw new Error(result.error || 'GitHub save failed.');
+        savedStateEl.textContent = 'Saved to GitHub';
+        feedbackEl.textContent = result.message || 'Calendar saved to CALENDAR_MEMORY.md on main.';
+      } catch (error) {
+        savedStateEl.textContent = 'Browser save is current';
+        feedbackEl.textContent = error.message || 'Could not save to GitHub. Try again.';
+      } finally {
+        saveGitButton.disabled = false;
+        saveGitButton.textContent = 'Save to Git';
+      }
+    }
+
+    saveGitButton.addEventListener('click', saveSnapshotToGit);
     document.getElementById('print').addEventListener('click', () => window.print());
     syncPatternSwitch();
     render();
+    if (returnedSyncSession) saveSnapshotToGit();
   </script>
 </body>
 </html>

@@ -14,14 +14,14 @@
       --paper: #f3f6fb;
       --surface: #fff;
       --blue: #3168b2;
-      --blue-soft: #edf4ff;
-      --blue-line: #c9dbf7;
-      --green-soft: #e5f5e9;
-      --green-line: #c8e7d0;
-      --gray-soft: #f0f2f5;
-      --gray-line: #dfe3e9;
-      --orange-soft: #fff1df;
-      --orange-line: #f2d5ae;
+      --blue-soft: #d4e5ff;
+      --blue-line: #6f9edb;
+      --green-soft: #d1efd8;
+      --green-line: #6ca97c;
+      --gray-soft: #dfe4ea;
+      --gray-line: #9aa5b1;
+      --orange-soft: #ffe0ad;
+      --orange-line: #d19a43;
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       font-synthesis: none;
     }
@@ -93,10 +93,10 @@
     .day-spacer { min-height: 42px; }
     .day-button { position: relative; display: grid; min-width: 0; min-height: 42px; place-items: center; padding: 4px 1px; color: #27374e; border: 1px solid transparent; border-radius: 7px; cursor: pointer; transition: transform .12s ease, filter .12s ease, box-shadow .12s ease; }
     .day-button:hover { z-index: 1; filter: saturate(1.13); transform: translateY(-1px); box-shadow: 0 3px 8px rgb(29 44 67 / 10%); }
-    .day-button.vacation { background: var(--blue-soft); border-color: var(--blue-line); }
-    .day-button.work { background: var(--green-soft); border-color: var(--green-line); }
-    .day-button.off { background: var(--gray-soft); border-color: var(--gray-line); }
-    .day-button.holiday { background: var(--orange-soft); border-color: var(--orange-line); }
+    .day-button.vacation { color: #173d70; background: var(--blue-soft); border-color: var(--blue-line); }
+    .day-button.work { color: #205c32; background: var(--green-soft); border-color: var(--green-line); }
+    .day-button.off { color: #405064; background: var(--gray-soft); border-color: var(--gray-line); }
+    .day-button.holiday { color: #754700; background: var(--orange-soft); border-color: var(--orange-line); }
     .day-button.locked { outline: 2px solid #263d61; outline-offset: -2px; }
     .day-number { font-size: 12px; font-weight: 650; line-height: 1; }
     .lock-indicator { position: absolute; top: 2px; right: 2px; font-size: 8px; line-height: 1; }

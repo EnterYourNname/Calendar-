@@ -2,36 +2,30 @@
 
 Updated: 2026-12-31
 
-## Current project state
+## Current saved setup
 
-- Repository: https://github.com/EnterYourNname/Calendar-
-- The redesigned top control panel and Wednesday/Saturday rota switch are on `main`.
-- Current rota choice: **Wednesday works, Saturday off**.
-- Vacation count rule: count only dates marked Vacation that are scheduled workdays and not holidays. Sundays and rota-off days do not count.
-- Current saved local total: **25 eligible vacation days**.
+Source of truth: the rendered calendar in `calendar-local-wed-start.html` in Chrome.
+
+- Calendar year: 2027 (Baden-Württemberg).
+- Starting rota: **Wednesday works, Saturday off**.
+- Vacation count: **25 eligible workdays**. Vacation on Sundays, holidays, and rota-off days is excluded and the calendar blocks those selections.
 - No dates are locked.
-- The latest schedule changes include **April 23, 2027 → Vacation** and **September 17, 2027 → Work**.
+- September 17 is **Work**, not Vacation.
 
-## Current local date changes
+### Vacation dates
 
-These are the browser edits compared with the rota-aware baseline:
+| Month | Dates |
+| --- | --- |
+| January | 21, 22, 25, 26 |
+| February | 22, 23, 25, 26, 27 |
+| April | 23, 24, 28, 29, 30 |
+| May | 3, 4 |
+| September | 6, 7, 9, 10, 11, 13, 14, 15, 16 |
 
-| Date (2027) | Baseline | Current |
-| --- | --- | --- |
-| Feb 26 | Work | Vacation |
-| Feb 27 | Work | Vacation |
-| Mar 25 | Vacation | Work |
-| Apr 23 | Work | Vacation |
-| Apr 24 | Work | Vacation |
-| Apr 28 | Work | Vacation |
-| Sep 11 | Work | Vacation |
-| Sep 15 | Work | Vacation |
-| Sep 17 | Vacation | Work |
+This is the full effective calendar state shown in the local preview, including the April 23 and September 17 changes.
 
-The calendar currently stores these edits in browser `localStorage`. They are recorded here as a recovery snapshot, but are not yet part of the deployed `index.html` schedule.
+## Git save workflow
 
-## Save-to-Git requirement
+Requested behavior: change the calendar, press **Save to Git**, and commit the current calendar state to this file automatically.
 
-Requested: add a **Save changes** action so calendar edits can be committed to this repository's memory data.
-
-A GitHub Pages site is static and cannot safely push commits to GitHub on its own. Automatic Git sync needs an authenticated backend. Until that is configured, the site can save locally in the browser or provide a downloadable backup for a manual Git commit.
+GitHub Pages is static, so the browser must not receive a GitHub write token. The planned integration is a Cloudflare Worker authenticated through a GitHub App installed only on `EnterYourNname/Calendar-`. The Worker will hold the app credentials, validate the signed-in GitHub user, and write only the calendar snapshot to this file. Deployment still needs the GitHub App and Cloudflare secrets configured.

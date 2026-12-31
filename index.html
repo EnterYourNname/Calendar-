@@ -198,7 +198,7 @@
       </div>
       <div class="control-actions">
         <button class="action-button reset-button" id="reset" type="button">Reset custom edits</button>
-        <button class="action-button save-button" id="save-git" type="button">Save to Git</button>
+        <button class="action-button save-button" id="save-git" type="button">Save changes</button>
         <button class="action-button print-button" id="print" type="button">Print calendar</button>
       </div>
     </section>
@@ -273,9 +273,10 @@
 
     function originalType(date) {
       const key = dateKey(date);
-      if (vacationDays.has(key)) return 'vacation';
+      const scheduledType = baseType(date);
       if (holidays.has(key)) return 'holiday';
-      return baseType(date);
+      if (vacationDays.has(key) && scheduledType === 'work') return 'vacation';
+      return scheduledType;
     }
 
     function isEligibleVacationDate(date) {
@@ -487,7 +488,7 @@
         feedbackEl.textContent = error.message || 'Could not save to GitHub. Try again.';
       } finally {
         saveGitButton.disabled = false;
-        saveGitButton.textContent = 'Save to Git';
+        saveGitButton.textContent = 'Save changes';
       }
     }
 

@@ -228,7 +228,7 @@
     const resetButton = document.getElementById('reset');
     const saveGitButton = document.getElementById('save-git');
     const savedStateEl = document.getElementById('saved-state');
-    const syncApiBase = String(window.CALENDAR_SYNC_API || '').replace(/\\/$/, '');
+    const syncApiBase = String(window.CALENDAR_SYNC_API || '').replace(/\/$/, '');
     let syncSession = '';
     const syncHash = new URLSearchParams(location.hash.slice(1));
     const returnedSyncSession = syncHash.get('calendar-sync') || '';

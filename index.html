@@ -416,6 +416,11 @@
       radio.addEventListener('change', () => {
         if (!radio.checked) return;
         patternStart = radio.value;
+        Object.entries(edits).forEach(([key, dayType]) => {
+          if (dayType !== 'vacation') return;
+          const [month, day] = key.split('-').map(Number);
+          if (!isEligibleVacationDate(new Date(2027, month - 1, day))) delete edits[key];
+        });
         feedbackEl.textContent = '';
         syncPatternSwitch();
         save();

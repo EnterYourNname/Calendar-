@@ -2,15 +2,20 @@
 
 Updated: 2026-12-31
 
-## Current saved setup
+## Project rules
 
-Source of truth: the rendered calendar in `calendar-local-wed-start.html` in Chrome.
+- Repository: https://github.com/EnterYourNname/Calendar-
+- Calendar year: 2027, Baden-Württemberg.
+- Rota cycle starts from the week of January 18, 2027. The starting Wednesday/Saturday choice is switchable.
+- Vacation counts only when the date is marked Vacation, is a scheduled workday, and is not a holiday. Sundays and rota-off days are excluded and cannot be selected as Vacation.
 
-- Calendar year: 2027 (Baden-Württemberg).
+<!-- calendar-sync:start -->
+## Saved calendar snapshot
+
+- Updated: 2026-12-31
 - Starting rota: **Wednesday works, Saturday off**.
-- Vacation count: **25 eligible workdays**. Vacation on Sundays, holidays, and rota-off days is excluded and the calendar blocks those selections.
-- No dates are locked.
-- September 17 is **Work**, not Vacation.
+- Eligible vacation days: **25**.
+- Locked dates: none.
 
 ### Vacation dates
 
@@ -22,10 +27,12 @@ Source of truth: the rendered calendar in `calendar-local-wed-start.html` in Chr
 | May | 3, 4 |
 | September | 6, 7, 9, 10, 11, 13, 14, 15, 16 |
 
-This is the full effective calendar state shown in the local preview, including the April 23 and September 17 changes.
+### Full calendar backup
+
+<!-- JSON backup follows -->
+{"year":2027,"patternStart":"wed","vacationDates":["01-21","01-22","01-25","01-26","02-22","02-23","02-25","02-26","02-27","04-23","04-24","04-28","04-29","04-30","05-03","05-04","09-06","09-07","09-09","09-10","09-11","09-13","09-14","09-15","09-16"],"lockedDates":[]}
+<!-- calendar-sync:end -->
 
 ## Git save workflow
 
-Requested behavior: change the calendar, press **Save to Git**, and commit the current calendar state to this file automatically.
-
-GitHub Pages is static, so the browser must not receive a GitHub write token. The planned integration is a Cloudflare Worker authenticated through a GitHub App installed only on `EnterYourNname/Calendar-`. The Worker will hold the app credentials, validate the signed-in GitHub user, and write only the calendar snapshot to this file. Deployment still needs the GitHub App and Cloudflare secrets configured.
+The calendar uses a Cloudflare Worker authenticated through a GitHub App installed only on this repository. The page never receives a plain GitHub write token. One-time deployment and account configuration are in [CALENDAR_SYNC_SETUP.md](CALENDAR_SYNC_SETUP.md).

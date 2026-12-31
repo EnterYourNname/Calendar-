@@ -1,0 +1,12 @@
+name = "calendar-memory-sync"
+main = "worker.js"
+compatibility_date = "2026-12-31"
+workers_dev = true
+
+[vars]
+GITHUB_OWNER = "EnterYourNname"
+GITHUB_REPO = "Calendar-"
+GITHUB_BRANCH = "main"
+ALLOWED_GITHUB_USER = "EnterYourNname"
+SITE_ORIGIN = "https://enteryournname.github.io"
+SITE_URL = "https://enteryournname.github.io/Calendar-"

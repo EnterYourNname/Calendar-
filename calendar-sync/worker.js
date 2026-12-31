@@ -191,7 +191,7 @@ async function createAppJwt(appId, pem) {
   const header = base64UrlEncode(new TextEncoder().encode(JSON.stringify({ alg: "RS256", typ: "JWT" })));
   const payload = base64UrlEncode(new TextEncoder().encode(JSON.stringify({ iat: now - 60, exp: now + 540, iss: String(appId) })));
   const unsigned = header + "." + payload;
-  const keyBytes = base64Decode(String(pem).replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g, ""));
+  const keyBytes = pemToPkcs8(String(pem));
   const key = await crypto.subtle.importKey(
     "pkcs8",
     keyBytes,
@@ -201,6 +201,40 @@ async function createAppJwt(appId, pem) {
   );
   const signature = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(unsigned));
   return unsigned + "." + base64UrlEncode(new Uint8Array(signature));
+}
+
+function pemToPkcs8(pem) {
+  const body = pem.replace(/-----BEGIN [^-]+-----|-----END [^-]+-----|\\s/g, "");
+  const privateKey = base64Decode(body);
+  if (pem.includes("BEGIN PRIVATE KEY")) return privateKey;
+  if (!pem.includes("BEGIN RSA PRIVATE KEY")) throw new Error("Expected a GitHub App RSA private key.");
+  const version = new Uint8Array([0x02, 0x01, 0x00]);
+  const algorithm = new Uint8Array([0x30, 0x0d, 0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01, 0x05, 0x00]);
+  const octetString = concatBytes(new Uint8Array([0x04]), derLength(privateKey.length), privateKey);
+  const sequence = concatBytes(version, algorithm, octetString);
+  return concatBytes(new Uint8Array([0x30]), derLength(sequence.length), sequence);
+}
+
+function derLength(length) {
+  if (length < 0x80) return new Uint8Array([length]);
+  const bytes = [];
+  let value = length;
+  while (value > 0) {
+    bytes.unshift(value & 0xff);
+    value >>= 8;
+  }
+  return new Uint8Array([0x80 | bytes.length, ...bytes]);
+}
+
+function concatBytes(...parts) {
+  const size = parts.reduce((total, part) => total + part.length, 0);
+  const result = new Uint8Array(size);
+  let offset = 0;
+  for (const part of parts) {
+    result.set(part, offset);
+    offset += part.length;
+  }
+  return result;
 }
 
 function githubHeaders(token, scheme = "Bearer") {

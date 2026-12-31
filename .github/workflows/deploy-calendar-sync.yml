@@ -1,0 +1,40 @@
+name: Deploy calendar sync worker
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "calendar-sync/**"
+      - ".github/workflows/deploy-calendar-sync.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: calendar-sync-worker
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Deploy Worker and apply secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GITHUB_APP_ID: ${{ secrets.CALENDAR_GITHUB_APP_ID }}
+          GITHUB_CLIENT_ID: ${{ secrets.CALENDAR_GITHUB_CLIENT_ID }}
+          GITHUB_CLIENT_SECRET: ${{ secrets.CALENDAR_GITHUB_CLIENT_SECRET }}
+          GITHUB_APP_PRIVATE_KEY: ${{ secrets.CALENDAR_GITHUB_APP_PRIVATE_KEY }}
+          SESSION_ENCRYPTION_KEY: ${{ secrets.CALENDAR_SYNC_ENCRYPTION_KEY }}
+        shell: bash
+        run: |
+          npx --yes wrangler@4 deploy --config calendar-sync/wrangler.toml
+          node -e "const fs=require('fs'); const keys=['GITHUB_APP_ID','GITHUB_CLIENT_ID','GITHUB_CLIENT_SECRET','GITHUB_APP_PRIVATE_KEY','SESSION_ENCRYPTION_KEY']; const values=Object.fromEntries(keys.map(k=>[k,process.env[k]||''])); if(keys.some(k=>!values[k])) throw new Error('Missing a calendar sync secret.'); fs.writeFileSync('calendar-sync/.worker-secrets.json', JSON.stringify(values), {mode:0o600});"
+          npx --yes wrangler@4 secret bulk calendar-sync/.worker-secrets.json --config calendar-sync/wrangler.toml
+          rm -f calendar-sync/.worker-secrets.json

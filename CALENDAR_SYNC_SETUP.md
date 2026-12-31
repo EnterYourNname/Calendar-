@@ -22,6 +22,6 @@ The calendar is a static GitHub Pages site. This adds a Cloudflare Worker as the
 5. In GitHub App settings, change the callback URL to the exact deployed URL plus `/auth/callback`.
 6. Set `window.CALENDAR_SYNC_API` in `sync-config.js` to the Worker URL and commit that one-line change.
 
-After setup, the first **Save to Git** click signs in with GitHub and then saves the current calendar. Later clicks save directly. The Worker accepts only the configured GitHub account, checks the exact calendar origin, requests an installation token restricted to this repository, and only writes `CALENDAR_MEMORY.md`. The token is encrypted and expires with the short-lived GitHub installation token; no GitHub write token is stored in the page.
+After setup, the first **Save changes** click signs in with GitHub and then saves the current calendar. Later clicks in the same open tab save directly; after a page refresh or token expiry, connect again. The Worker accepts only the configured GitHub account, checks the exact calendar origin, requests an installation token restricted to this repository, and only writes `CALENDAR_MEMORY.md`. The token is encrypted and expires with the short-lived GitHub installation token; no GitHub write token is stored in the page.
 
 Until these one-time account settings and secrets are added, the button reports that sync setup is needed and the calendar continues saving edits locally in the browser.

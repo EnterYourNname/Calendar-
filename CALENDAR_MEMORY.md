@@ -35,4 +35,4 @@ Updated: 2026-12-31
 
 ## Git save workflow
 
-The calendar uses a Cloudflare Worker authenticated through a GitHub App installed only on this repository. The page never receives a plain GitHub write token. One-time deployment and account configuration are in [CALENDAR_SYNC_SETUP.md](CALENDAR_SYNC_SETUP.md).
+The Cloudflare Worker source is prepared in `calendar-sync/worker.js`, with the deployment workflow in `.github/workflows/deploy-calendar-sync.yml`. It is not deployed yet, and `sync-config.js` is blank until the Worker URL is set. The page never receives a plain GitHub write token. Complete the one-time setup in [CALENDAR_SYNC_SETUP.md](CALENDAR_SYNC_SETUP.md) to enable remote saves.
